@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP2 – Formación Interna · Fundación Garrahan</title>
+<style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0A3D62;--teal:#1C7293;--mint:#02C39A;--amber:#F6AE2D;--light:#EAF4FB;--white:#FFFFFF;--dark:#1A2E3B;--mid:#3D5A6C;--muted:#6B8FA3}
+body{font-family:Arial,sans-serif;background:#111;overflow:hidden;width:100vw;height:100vh}
+#shell{position:fixed;inset:0;overflow:hidden;background:#111}
+#stage{width:1600px;height:900px;position:absolute;transform-origin:top left}
+.slide{position:absolute;inset:0;width:1600px;height:900px;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.slide.active{opacity:1;pointer-events:all}
+
+/* NAV */
+#nav{position:fixed;bottom:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(10,61,98,.92);backdrop-filter:blur(8px);z-index:500}
+.nb{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 20px;cursor:pointer;border-radius:3px;font-size:20px;font-family:Arial;transition:background .2s}
+.nb:hover{background:rgba(2,195,154,.3)}.nb:disabled{opacity:.3;cursor:default}
+#ctr{color:rgba(255,255,255,.7);font-size:20px;cursor:pointer;user-select:none;letter-spacing:.5px}
+#ctr:hover{color:var(--mint)}
+#prog{position:fixed;bottom:44px;left:0;height:3px;background:var(--mint);transition:width .35s ease;z-index:500}
+#hint{position:fixed;top:10px;right:16px;font-size:16px;color:rgba(255,255,255,.3);z-index:400;pointer-events:none;letter-spacing:.5px}
+
+/* MODAL */
+#mo{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:rgba(10,40,65,.82);backdrop-filter:blur(4px)}
+#mo.vis{display:flex}
+#mb{background:#fff;border-radius:8px;max-width:680px;width:90%;max-height:82vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#mh{padding:20px 24px 16px;border-left:5px solid var(--mint);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#mhtitle{font-size:27px;font-weight:bold;color:var(--navy);flex:1;padding-right:12px}
+#mc{background:transparent;border:none;font-size:31px;cursor:pointer;color:#999;flex-shrink:0;line-height:1;padding:2px 6px}
+#mc:hover{color:var(--navy)}
+#md{padding:16px 24px 22px;overflow-y:auto;font-size:20px;color:var(--dark);line-height:1.7}
+#md p{margin-bottom:6px}#md ul{margin:8px 0 8px 18px}#md li{margin-bottom:4px}
+#md strong{color:var(--navy)}
+
+/* OVERVIEW */
+#ov{position:fixed;inset:0;background:rgba(10,61,98,.97);z-index:800;display:none;flex-wrap:wrap;gap:14px;padding:56px 36px 36px;align-content:center;justify-content:center;overflow-y:auto}
+#ov.vis{display:flex}
+.ot{width:188px;height:106px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);border-radius:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:border-color .2s,transform .2s;font-size:17px;color:rgba(255,255,255,.55);text-align:center;padding:10px}
+.ot:hover,.ot.cur{border-color:var(--mint);transform:scale(1.04);color:#fff}
+.on{font-size:31px;font-weight:bold;color:var(--mint)}
+#ovcl{position:fixed;top:14px;right:20px;background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;padding:5px 16px;cursor:pointer;border-radius:3px;font-family:Arial;font-size:19px;z-index:801}
+
+/* EXPANDABLE */
+.xp{cursor:pointer;position:relative;transition:transform .18s,box-shadow .18s}
+.xp:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.xp::after{content:'+';position:absolute;top:7px;right:9px;width:24px;height:24px;background:rgba(2,195,154,.85);color:#fff;border-radius:50%;font-size:19px;font-weight:bold;display:flex;align-items:center;justify-content:center;line-height:24px;text-align:center}
+
+/* ── S1 PORTADA ── */
+#s1{background:var(--navy);display:flex}
+.s1a{width:12px;background:var(--mint);flex-shrink:0}
+.s1m{flex:1;padding:52px 52px 52px 48px;display:flex;flex-direction:column;justify-content:center}
+.s1tag{display:inline-block;padding:5px 14px;font-size:16px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;border-radius:2px;margin-bottom:6px}
+.s1t{font-size:81px;font-weight:bold;color:#fff;line-height:1.18;margin:28px 0 16px}
+.s1s{font-size:27px;color:rgba(255,255,255,.6);font-style:italic;margin-bottom:28px}
+.s1dv{height:3px;background:var(--mint);width:130px;margin-bottom:16px;border-radius:2px}
+.s1au{font-size:22px;color:rgba(255,255,255,.7)}
+.s1au strong{color:#fff}
+.s1p{width:320px;background:rgba(28,114,147,.22);border:1px solid rgba(28,114,147,.45);margin:32px;padding:30px 28px;display:flex;flex-direction:column;justify-content:center;border-radius:4px;flex-shrink:0}
+.s1ol{font-size:14px;color:var(--mint);font-weight:bold;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+.s1on{font-size:53px;font-weight:bold;color:#fff;line-height:1.15;margin-bottom:10px;padding-bottom:10px;border-bottom:2px solid var(--mint)}
+.s1yr{font-size:17px;color:rgba(255,255,255,.5);font-style:italic;margin-bottom:14px}
+.s1oi{list-style:none;display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.s1oi li{font-size:20px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:8px}
+.s1oi li::before{content:'▸';color:var(--mint);font-size:16px}
+.s1om{font-size:16px;color:rgba(255,255,255,.38);font-style:italic}
+.s1om a{color:var(--mint);text-decoration:none}
+
+/* ── S2 PROBLEMA ── */
+#s2{background:var(--light);display:flex}
+.s2l{width:580px;background:var(--navy);padding:52px 38px;display:flex;flex-direction:column;justify-content:center;flex-shrink:0}
+.sn{font-size:112px;font-weight:900;color:var(--mint);line-height:1}
+.sl{font-size:17px;font-weight:bold;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+.s2pb{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:20px;margin:20px 0;font-size:22px;color:rgba(255,255,255,.9);line-height:1.65}
+.s2q{font-size:20px;color:rgba(255,255,255,.5);font-style:italic;line-height:1.65}
+.s2r{flex:1;padding:44px 38px;display:flex;flex-direction:column;justify-content:center}
+.s2rt{font-size:34px;font-weight:bold;color:var(--navy);margin-bottom:16px;padding-bottom:8px;border-bottom:3px solid var(--mint)}
+.s2g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.s2c{background:#fff;border-radius:4px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.s2ch{background:var(--navy);padding:9px 14px;font-size:19px;font-weight:bold;color:#fff}
+.s2cb{padding:14px;font-size:19px;color:var(--mid);line-height:1.55}
+
+/* ── S3 CONSECUENCIAS ── */
+#s3{background:var(--light);display:flex;flex-direction:column}
+.s3h{background:var(--navy);padding:18px 44px;display:flex;align-items:center;gap:18px;flex-shrink:0}
+.s3ht{font-size:41px;font-weight:bold;color:#fff;letter-spacing:1px;text-transform:uppercase}
+.s3hs{font-size:19px;color:rgba(255,255,255,.5);font-style:italic;margin-left:auto}
+.s3g{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 36px}
+.s3c{border-radius:4px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.s3ct{padding:7px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.s3cn{font-size:20px;font-weight:bold;color:#fff}
+.s3cb{flex:1;padding:14px}
+.s3cti{font-size:20px;font-weight:bold;color:var(--dark);margin-bottom:6px;line-height:1.3}
+.s3ctx{font-size:17px;color:var(--mid);line-height:1.55}
+
+/* ── S4 ESTADO DEL ARTE ── */
+#s4{background:var(--light);display:flex;flex-direction:column}
+.s4h{background:var(--teal);padding:18px 44px;display:flex;align-items:center;gap:18px;flex-shrink:0}
+.s4ht{font-size:41px;font-weight:bold;color:#fff;text-transform:uppercase;letter-spacing:1px}
+.s4hs{font-size:19px;color:rgba(255,255,255,.55);font-style:italic}
+.s4g{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;padding:14px 36px 18px}
+.s4c{background:#fff;border-radius:4px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.07);display:flex;gap:14px}
+.s4n{font-size:44px;font-weight:900;min-width:30px;line-height:1;flex-shrink:0;margin-top:2px}
+.s4ct{font-size:23px;font-weight:bold;color:var(--navy);margin-bottom:6px;padding-bottom:6px}
+.s4cx{font-size:17px;color:var(--mid);line-height:1.6}
+.s4cx strong{color:var(--teal)}
+
+/* ── S5 PROPUESTA ── */
+#s5{background:var(--navy);display:flex;flex-direction:column}
+.s5h{padding:20px 44px 0;display:flex;align-items:center;gap:18px;flex-shrink:0}
+.s5dv{height:2px;background:linear-gradient(to right,var(--mint),transparent);margin:8px 44px}
+.s5bn{margin:0 44px;border:2px solid var(--mint);border-radius:4px;padding:16px 24px;font-size:22px;color:#fff;line-height:1.65}
+.s5bn strong{color:var(--mint)}
+.s5ct{flex:1;display:flex;gap:14px;padding:10px 44px 14px}
+.s5wt{font-size:22px;color:var(--mint);font-weight:bold;margin-bottom:10px}
+.s5wi{display:flex;gap:8px;margin-bottom:0;font-size:19px;color:#C8E6F5;line-height:1.55;cursor:pointer;padding:8px 10px;border-radius:3px;position:relative;transition:background .18s}
+.s5wi:hover{background:rgba(255,255,255,.07)}
+.s5wi::before{content:'+';color:var(--mint);font-weight:bold;flex-shrink:0;font-size:22px}
+.s5wi .xi{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:16px;color:rgba(2,195,154,.6);display:none}
+.s5wi:hover .xi{display:block}
+.s5rp{width:280px;background:rgba(13,74,112,.8);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:16px;flex-shrink:0}
+.s5kt{font-size:20px;color:var(--mint);font-weight:bold;margin-bottom:10px;line-height:1.3}
+.s5ki{font-size:17px;color:#C8E6F5;margin-bottom:0;padding:7px 28px 7px 14px;position:relative;line-height:1.4;cursor:pointer;border-radius:3px;transition:background .18s}
+.s5ki:hover{background:rgba(255,255,255,.07)}
+.s5ki::before{content:'>>';position:absolute;left:0;color:var(--mint);font-size:14px;top:9px}
+
+/* ── S6 SMART ── */
+#s6{background:var(--light);display:flex;flex-direction:column}
+.s6h{background:var(--teal);padding:18px 44px;display:flex;align-items:center;gap:18px;flex-shrink:0}
+.s6ob{margin:14px 36px;border:2px solid var(--mint);border-radius:4px;padding:16px 22px;background:#fff;flex-shrink:0}
+.s6ol{font-size:14px;font-weight:bold;color:var(--mint);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.s6ot{font-size:20px;color:var(--dark);line-height:1.7}
+.s6tm{padding:0 36px 4px;flex-shrink:0}
+.s6sm{flex:1;display:flex;gap:10px;padding:0 36px 16px;align-items:stretch}
+.s6sc{flex:1;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px 12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.1);transition:transform .2s,box-shadow .2s}
+.s6sc:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.s6lt{font-size:81px;font-weight:900;color:#fff;line-height:1;margin-bottom:6px}
+.s6ll{font-size:16px;font-weight:bold;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.s6ld{width:36px;height:2px;background:rgba(255,255,255,.35);margin-bottom:8px}
+.s6lx{font-size:16px;color:rgba(255,255,255,.8);line-height:1.5}
+
+/* ── S7 OE ESPECÍFICOS ── */
+#s7{background:var(--light);display:flex;flex-direction:column}
+.s7h{background:var(--navy);padding:18px 44px;flex-shrink:0}
+.s7ht{font-size:38px;font-weight:bold;color:#fff;text-transform:uppercase;letter-spacing:1px}
+.s7hs{font-size:19px;color:rgba(255,255,255,.5);font-style:italic}
+.s7ls{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 36px;justify-content:center}
+.s7r{background:#fff;border-radius:4px;display:flex;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07);transition:transform .2s}
+.s7r:hover{transform:translateX(3px)}
+.s7rn{width:56px;display:flex;align-items:center;justify-content:center;font-size:41px;font-weight:900;color:#fff;flex-shrink:0}
+.s7rm{flex:1;padding:14px;border-right:1px solid #eee}
+.s7rt{font-size:14px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal);margin-bottom:5px}
+.s7rx{font-size:19px;color:var(--dark);line-height:1.55}
+.s7tg{width:216px;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px;flex-shrink:0;align-content:center}
+.s7t{background:#D6EBF5;border-radius:3px;padding:4px 7px;font-size:14px;color:var(--teal);line-height:1.4}
+
+/* ── S8 SÍNTESIS ── */
+#s8{background:var(--navy);display:flex}
+.s8a{width:12px;background:var(--mint);flex-shrink:0}
+.s8i{flex:1;padding:32px 52px;display:flex;flex-direction:column}
+.s8t{font-size:47px;font-weight:bold;color:#fff;letter-spacing:3px;text-transform:uppercase;margin-bottom:18px}
+.s8dv{height:2px;background:linear-gradient(to right,var(--mint),transparent);margin-bottom:18px}
+.s8tb{flex:1;display:flex;flex-direction:column;border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.s8r{display:flex;border-bottom:1px solid rgba(255,255,255,.08)}
+.s8r:last-child{border-bottom:none}
+.s8r:nth-child(odd){background:rgba(255,255,255,.04)}
+.s8lb{width:220px;padding:14px 18px;font-size:19px;font-weight:bold;color:var(--mint);flex-shrink:0;display:flex;align-items:center}
+.s8vl{flex:1;padding:14px 18px;font-size:19px;color:rgba(255,255,255,.85);display:flex;align-items:center;line-height:1.55}
+.s8ft{text-align:center;padding:12px;font-size:16px;color:rgba(255,255,255,.28)}
+
+</style>
+</head>
+<body>
+<div id="hint">← → navegar &nbsp;·&nbsp; ESC vista general</div>
+<div id="prog"></div>
+
+<!-- MODAL -->
+<div id="mo" onclick="closeMo()">
+  <div id="mb" onclick="event.stopPropagation()">
+    <div id="mh"><div id="mhtitle"></div><button id="mc" onclick="closeMo()">✕</button></div>
+    <div id="md"></div>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<div id="ov"><button id="ovcl" onclick="closeOv()">✕ Cerrar</button></div>
+
+<div id="shell"><div id="stage">
+
+<!-- S1 PORTADA -->
+<div class="slide active" id="s1">
+  <div class="s1a"></div>
+  <div class="s1m">
+    <div>
+      <span class="s1tag" style="background:rgba(28,114,147,.7);color:#fff;display:block;width:fit-content">MAESTRÍA EN INNOVACIÓN EDUCATIVA · S21</span>
+      <span class="s1tag" style="background:var(--mint);color:var(--navy);display:block;width:fit-content">ACTIVIDAD DE FORMACIÓN PRÁCTICA · FASE 2</span>
+    </div>
+    <div class="s1t">Formación interna y<br>gestión del conocimiento<br>institucional</div>
+    <div class="s1s">Diseño de megametas de innovación educativa</div>
+    <div class="s1dv"></div>
+    <div class="s1au"><strong>Nadir Ayrad</strong> &nbsp;·&nbsp; Prof. Cristian Balmaceda &nbsp;·&nbsp; Mayo 2026</div>
+  </div>
+  <div class="s1p">
+    <div class="s1ol">Organización</div>
+    <div class="s1on">Fundación<br>Garrahan</div>
+    <div class="s1yr">Desde 1988 · comprometidos con la salud infantil</div>
+    <ul class="s1oi">
+      <li>Salud pediátrica</li><li>Formación profesional</li>
+      <li>Apoyo a pacientes y familias</li><li>Investigación</li><li>Medio ambiente</li>
+    </ul>
+    <div class="s1om">Sin fines de lucro · <a href="https://www.fundaciongarrahan.org.ar" target="_blank">Argentina ↗</a></div>
+  </div>
+</div>
+
+<!-- S2 PROBLEMA -->
+<div class="slide" id="s2">
+  <div class="s2l">
+    <div class="sn">02</div><div class="sl">El Problema</div>
+    <div class="s2pb">Fundación Garrahan no cuenta con un sistema estructurado de formación interna que permita a los equipos conocer, comprender y articular los distintos programas y recursos institucionales.</div>
+    <div class="s2q">¿Cómo podríamos transformar el conocimiento institucional en un recurso accesible, compartido y estratégico para todos los equipos?</div>
+  </div>
+  <div class="s2r">
+    <div class="s2rt">Variables que generan el problema</div>
+    <div class="s2g">
+      <div class="s2c xp" data-m="v1"><div class="s2ch">01 &nbsp;Crecimiento acelerado</div><div class="s2cb">Expansión de programas e incorporación de nuevos equipos sin acompañamiento formativo estructurado.</div></div>
+      <div class="s2c xp" data-m="v2"><div class="s2ch">02 &nbsp;Conocimiento informal</div><div class="s2cb">El saber institucional circula entre personas, no en sistemas: se pierde con la rotación de personal.</div></div>
+      <div class="s2c xp" data-m="v3"><div class="s2ch">03 &nbsp;Quiebres en la circulación</div><div class="s2cb">Momentos críticos: incorporación de nuevos proyectos o alianzas estratégicas, lanzamiento de iniciativas sin difusión interna, y alta rotación de voluntarios en programas que los requieren.</div></div>
+      <div class="s2c xp" data-m="v4"><div class="s2ch">04 &nbsp;Cultura organizacional</div><div class="s2cb">No existe práctica instalada de formación interna; la prioridad operativa desplaza lo formativo.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- S3 CONSECUENCIAS -->
+<div class="slide" id="s3">
+  <div class="s3h">
+    <div class="sn" style="font-size:81px">03</div>
+    <div><div class="s3ht">Consecuencias del problema</div><div class="s3hs">Impactos actuales de la ausencia de formación interna estructurada</div></div>
+  </div>
+  <div class="s3g">
+    <div class="s3c xp" data-m="c1"><div class="s3ct" style="background:#1C7293"><span class="s3cn">01</span></div><div class="s3cb" style="background:#D6EBF5"><div class="s3cti">Bajo conocimiento de programas</div><div class="s3ctx">Los equipos desconocen iniciativas y recursos de otras áreas; se pierde potencial de articulación y sinergia.</div></div></div>
+    <div class="s3c xp" data-m="c2"><div class="s3ct" style="background:#02C39A"><span class="s3cn">02</span></div><div class="s3cb" style="background:#D1F0E8"><div class="s3cti">Dificultad para articular acciones</div><div class="s3ctx">Programas con objetivos similares trabajan en paralelo sin coordinación, duplicando esfuerzos.</div></div></div>
+    <div class="s3c xp" data-m="c3"><div class="s3ct" style="background:#B8860B"><span class="s3cn">03</span></div><div class="s3cb" style="background:#FCF0D0"><div class="s3cti">Subutilización de recursos</div><div class="s3ctx">Herramientas, materiales y capacidades institucionales no se aprovechan por falta de visibilidad interna.</div></div></div>
+    <div class="s3c xp" data-m="c4"><div class="s3ct" style="background:#C0415A"><span class="s3cn">04</span></div><div class="s3cb" style="background:#F5D5D5"><div class="s3cti">Curvas de aprendizaje lentas</div><div class="s3ctx">Los nuevos integrantes y voluntarios en programas específicos tardan en comprender la lógica y el alcance de la organización, reduciendo su efectividad inicial.</div></div></div>
+    <div class="s3c xp" data-m="c5"><div class="s3ct" style="background:#6B4C9A"><span class="s3cn">05</span></div><div class="s3cb" style="background:#E8DCEF"><div class="s3cti">Pérdida de valor institucional</div><div class="s3ctx">El conocimiento acumulado en personas abandona la organización con la rotación; no existe memoria institucional sistemática.</div></div></div>
+    <div class="s3c xp" data-m="c6"><div class="s3ct" style="background:#2E7D6A"><span class="s3cn">06</span></div><div class="s3cb" style="background:#D6EEEA"><div class="s3cti">Limitaciones en el impacto social</div><div class="s3ctx">La fragmentación interna reduce la capacidad de Fundación Garrahan de potenciar su impacto en salud pediátrica.</div></div></div>
+  </div>
+</div>
+
+<!-- S4 ESTADO DEL ARTE -->
+<div class="slide" id="s4">
+  <div class="s4h">
+    <div class="sn" style="font-size:81px">04</div>
+    <div><div class="s4ht">Estado del arte</div><div class="s4hs">Conceptos clave e investigación vinculada a la innovación propuesta · Hacer click en cada marco para ver referencia completa</div></div>
+  </div>
+  <div class="s4g">
+    <div class="s4c xp" data-m="e1">
+      <div class="s4n" style="color:var(--teal)">01</div>
+      <div style="flex:1">
+        <div class="s4ct" style="border-bottom:2px solid var(--teal)">Gestión del Conocimiento</div>
+        <div class="s4cx">Nonaka &amp; Takeuchi (1995) proponen el modelo SECI que describe cómo el conocimiento tácito —el que reside en las personas— se convierte en conocimiento explícito y organizacional. En Fundación Garrahan, el conocimiento actualmente es tácito y disperso.
+        <svg viewBox="0 0 200 90" style="display:block;margin-top:10px;width:180px" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="98" height="43" rx="2" fill="#D6EBF5"/><text x="49" y="26" text-anchor="middle" font-size="12" font-family="Arial" fill="#1C7293" font-weight="bold">Socialización</text>
+          <rect x="102" y="0" width="98" height="43" rx="2" fill="#D1F0E8"/><text x="151" y="26" text-anchor="middle" font-size="12" font-family="Arial" fill="#028090" font-weight="bold">Externalización</text>
+          <rect x="0" y="47" width="98" height="43" rx="2" fill="#FCF0D0"/><text x="49" y="72" text-anchor="middle" font-size="12" font-family="Arial" fill="#B8860B" font-weight="bold">Internalización</text>
+          <rect x="102" y="47" width="98" height="43" rx="2" fill="#E8DCEF"/><text x="151" y="72" text-anchor="middle" font-size="12" font-family="Arial" fill="#6B4C9A" font-weight="bold">Combinación</text>
+          <text x="100" y="51" text-anchor="middle" font-size="11" font-family="Arial" fill="#aaa">SECI</text>
+        </svg>
+        </div>
+      </div>
+    </div>
+    <div class="s4c xp" data-m="e2">
+      <div class="s4n" style="color:var(--mint)">02</div>
+      <div style="flex:1">
+        <div class="s4ct" style="border-bottom:2px solid var(--mint)">Microlearning</div>
+        <div class="s4cx">Hug (2005) y la investigación contemporánea demuestran que unidades de aprendizaje cortas (3–7 min), focalizadas y accesibles desde dispositivos móviles, producen mayor retención y adopción que la formación extensa tradicional.<br><br><strong>58% de los trabajadores prefiere microlearning</strong> (Bersin, 2018).</div>
+      </div>
+    </div>
+    <div class="s4c xp" data-m="e3">
+      <div class="s4n" style="color:#F6AE2D">03</div>
+      <div style="flex:1">
+        <div class="s4ct" style="border-bottom:2px solid #F6AE2D">Comunidades de Práctica</div>
+        <div class="s4cx">Wenger (1998) conceptualiza los grupos de personas que comparten una preocupación y aprenden cómo abordarla mejor al interactuar regularmente. Son el eje de la formación informal en organizaciones como Fundación Garrahan.</div>
+      </div>
+    </div>
+    <div class="s4c xp" data-m="e4">
+      <div class="s4n" style="color:#C0415A">04</div>
+      <div style="flex:1">
+        <div class="s4ct" style="border-bottom:2px solid #C0415A">Aprendizaje Organizacional</div>
+        <div class="s4cx">Senge (1990) en "La quinta disciplina" argumenta que las organizaciones que aprenden son las únicas que prosperan en entornos complejos. La formación interna continua convierte la experiencia individual en capacidad colectiva.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S5 PROPUESTA -->
+<div class="slide" id="s5">
+  <div class="s5h">
+    <div class="sn" style="color:var(--mint)">05</div>
+    <div>
+      <div style="font-size:44px;font-weight:bold;color:#fff;text-transform:uppercase;letter-spacing:1px">La Propuesta</div>
+      <div style="font-size:20px;color:rgba(255,255,255,.5);font-style:italic">Alternativa seleccionada y justificación · Hacer click en cada punto para ampliar</div>
+    </div>
+  </div>
+  <div class="s5dv"></div>
+  <div class="s5bn"><strong>&gt;&gt; Propuesta:</strong> Diseñar e implementar un Sistema de Formación Interna Continua (SFIC) para Fundación Garrahan, basado en microcontenidos digitales, espacios de intercambio colaborativo y una plataforma de acceso centralizado.</div>
+  <div class="s5ct">
+    <div style="flex:1.8">
+      <div class="s5wt">¿Por qué esta propuesta?</div>
+      <div class="s5wi" data-m="p1">Responde directamente a las causas: fragmentación, informalidad y crecimiento no acompañado.<span class="xi">↗ ampliar</span></div>
+      <div class="s5wi" data-m="p2">El microlearning es la estrategia formativa con mayor tasa de adopción en entornos con tiempo limitado.<span class="xi">↗ ampliar</span></div>
+      <div class="s5wi" data-m="p3">Diseñada para la realidad de las ONG: no requiere grandes recursos para implementarse progresivamente.<span class="xi">↗ ampliar</span></div>
+      <div class="s5wi" data-m="p4">Genera memoria institucional: el conocimiento deja de depender de las personas.<span class="xi">↗ ampliar</span></div>
+    </div>
+    <div class="s5rp">
+      <div class="s5kt">Claves de diseño<br><span style="font-weight:normal;font-size:17px;color:rgba(255,255,255,.5)">(desde el feedback)</span></div>
+      <div class="s5ki" data-m="k1">Identificar quiebres críticos de conocimiento</div>
+      <div class="s5ki" data-m="k2">Usabilidad y acceso desde mobile</div>
+      <div class="s5ki" data-m="k3">Estrategia de adopción con referentes</div>
+      <div class="s5ki" data-m="k4">Alineación a la cultura organizacional</div>
+    </div>
+  </div>
+</div>
+
+<!-- S6 SMART -->
+<div class="slide" id="s6">
+  <div class="s6h">
+    <div class="sn" style="font-size:81px">06</div>
+    <div>
+      <div style="font-size:41px;font-weight:bold;color:#fff;text-transform:uppercase;letter-spacing:1px">Objetivos SMART</div>
+      <div style="font-size:19px;color:rgba(255,255,255,.55);font-style:italic">Objetivo general del proyecto</div>
+    </div>
+  </div>
+  <div class="s6ob">
+    <div class="s6ol">Objetivo General</div>
+    <div class="s6ot">Diseñar e implementar, en un plazo de <strong>9 meses</strong>, un Sistema de Formación Interna Continua (SFIC) para los equipos de Fundación Garrahan que, mediante microcontenidos digitales y espacios de intercambio colaborativo, logre que el <strong>70% del personal</strong> acceda y complete al menos un módulo formativo mensual, medido a través de registros en la plataforma digital adoptada.</div>
+  </div>
+  <div class="s6tm">
+    <svg viewBox="0 0 1528 40" style="width:100%;display:block" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="16" width="1528" height="7" rx="3" fill="#CBD5E1"/>
+      <rect x="0" y="16" width="508" height="7" rx="0" fill="#1C7293"/><rect x="0" y="16" width="508" height="7" rx="3" fill="#1C7293"/>
+      <rect x="508" y="16" width="510" height="7" fill="#028090"/>
+      <rect x="1018" y="16" width="510" height="7" rx="3" fill="#02C39A"/>
+      <circle cx="0" cy="19" r="8" fill="#1C7293"/><circle cx="508" cy="19" r="8" fill="#028090"/><circle cx="1018" cy="19" r="8" fill="#02C39A"/><circle cx="1528" cy="19" r="8" fill="#049A70"/>
+      <text x="4" y="11" font-size="16" font-family="Arial" fill="#1C7293" font-weight="bold">Mes 1</text>
+      <text x="462" y="11" font-size="16" font-family="Arial" fill="#028090" font-weight="bold">Mes 3</text>
+      <text x="972" y="11" font-size="16" font-family="Arial" fill="#02C39A" font-weight="bold">Mes 6</text>
+      <text x="1488" y="11" font-size="16" font-family="Arial" fill="#049A70" font-weight="bold">Mes 9</text>
+      <text x="220" y="38" text-anchor="middle" font-size="9.5" font-family="Arial" fill="#1C7293">Diagnóstico</text>
+      <text x="763" y="38" text-anchor="middle" font-size="9.5" font-family="Arial" fill="#028090">Diseño del portafolio</text>
+      <text x="1273" y="38" text-anchor="middle" font-size="9.5" font-family="Arial" fill="#02C39A">Adopción 70%</text>
+    </svg>
+  </div>
+  <div class="s6sm">
+    <div class="s6sc" style="background:#1C7293"><div class="s6lt">S</div><div class="s6ll">Específico</div><div class="s6ld"></div><div class="s6lx">SFIC para equipos de Fundación Garrahan</div></div>
+    <div class="s6sc" style="background:#028090"><div class="s6lt">M</div><div class="s6ll">Medible</div><div class="s6ld"></div><div class="s6lx">70% del personal · 1 módulo mensual · registros en plataforma</div></div>
+    <div class="s6sc" style="background:#02A896"><div class="s6lt">A</div><div class="s6ll">Accionable</div><div class="s6ld"></div><div class="s6lx">Microcontenidos digitales + espacios colaborativos</div></div>
+    <div class="s6sc" style="background:#02A876"><div class="s6lt">R</div><div class="s6ll">Relevante</div><div class="s6ld"></div><div class="s6lx">Responde al diagnóstico y a la estrategia institucional</div></div>
+    <div class="s6sc" style="background:#049A70"><div class="s6lt">T</div><div class="s6ll">Con plazo</div><div class="s6ld"></div><div class="s6lx">9 meses de implementación progresiva</div></div>
+  </div>
+</div>
+
+<!-- S7 OE ESPECÍFICOS -->
+<div class="slide" id="s7">
+  <div class="s7h">
+    <div class="s7ht">07 &nbsp;Objetivos Específicos (formato SMART)</div>
+    <div class="s7hs">Tres objetivos que operacionalizan el objetivo general</div>
+  </div>
+  <div class="s7ls">
+    <div class="s7r">
+      <div class="s7rn" style="background:#1C7293">01</div>
+      <div class="s7rm"><div class="s7rt">Diagnóstico · Meses 1–3</div><div class="s7rx">Identificar y documentar, dentro de los primeros 3 meses, al menos <strong>5 momentos o procesos críticos de quiebre</strong> en la circulación del conocimiento dentro de Fundación Garrahan, mediante entrevistas con referentes de área, con el fin de orientar el diseño del SFIC.</div></div>
+      <div class="s7tg"><div class="s7t">S: quiebres de conocimiento</div><div class="s7t">M: ≥5 quiebres identificados</div><div class="s7t">A: entrevistas con referentes</div><div class="s7t">T: 3 meses</div></div>
+    </div>
+    <div class="s7r">
+      <div class="s7rn" style="background:#028090">02</div>
+      <div class="s7rm"><div class="s7rt">Diseño · Meses 1–6</div><div class="s7rx">Diseñar y publicar, en un plazo de 6 meses, un portafolio de al menos <strong>10 microcontenidos digitales</strong> (videos, infografías o guías de ≤5 min) sobre los programas y recursos institucionales prioritarios, accesibles desde dispositivos móviles.</div></div>
+      <div class="s7tg"><div class="s7t">S: portafolio de microcontenidos</div><div class="s7t">M: ≥10 piezas, ≤5 min, mobile</div><div class="s7t">A: videos + infografías + guías</div><div class="s7t">T: 6 meses</div></div>
+    </div>
+    <div class="s7r">
+      <div class="s7rn" style="background:#02C39A">03</div>
+      <div class="s7rm"><div class="s7rt">Adopción · Mes 9</div><div class="s7rx">Alcanzar una <strong>tasa de adopción del 70%</strong> entre el personal activo al finalizar el mes 9, definida como el porcentaje de colaboradores que completan al menos un módulo mensual y registran su actividad en la plataforma, evaluado mediante reportes de uso mensuales.</div></div>
+      <div class="s7tg"><div class="s7t" style="background:#B5E8D8;color:#028060">S: tasa de adopción SFIC</div><div class="s7t" style="background:#B5E8D8;color:#028060">M: 70% personal activo</div><div class="s7t" style="background:#B5E8D8;color:#028060">A: plataforma + reportes</div><div class="s7t" style="background:#B5E8D8;color:#028060">T: mes 9</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- S8 SÍNTESIS -->
+<div class="slide" id="s8">
+  <div class="s8a"></div>
+  <div class="s8i">
+    <div class="s8t">08 &nbsp;&nbsp;Síntesis</div>
+    <div class="s8dv"></div>
+    <div class="s8tb">
+      <div class="s8r"><div class="s8lb">Organización</div><div class="s8vl">Fundación Garrahan · 38 años · ONG · Salud pediátrica · Argentina</div></div>
+      <div class="s8r"><div class="s8lb">Problema identificado</div><div class="s8vl">Ausencia de sistema de formación interna estructurado que articule conocimiento y programas institucionales</div></div>
+      <div class="s8r"><div class="s8lb">Propuesta</div><div class="s8vl">Sistema de Formación Interna Continua (SFIC) basado en microcontenidos digitales y plataforma de acceso centralizado</div></div>
+      <div class="s8r"><div class="s8lb">Objetivo general</div><div class="s8vl">SFIC implementado en 9 meses, con 70% de adopción mensual del personal activo</div></div>
+      <div class="s8r"><div class="s8lb">Objetivos específicos</div><div class="s8vl">1. Mapear quiebres (mes 3) &nbsp;·&nbsp; 2. Portafolio ≥10 piezas (mes 6) &nbsp;·&nbsp; 3. Adopción 70% (mes 9)</div></div>
+      <div class="s8r"><div class="s8lb">Marco teórico</div><div class="s8vl">Gestión del conocimiento · Microlearning · Comunidades de práctica · Aprendizaje organizacional</div></div>
+    </div>
+    <div class="s8ft">Fundación Garrahan · Nadir Ayrad · Actividad de Formación Práctica · Maestría en Innovación Educativa · 2026</div>
+  </div>
+</div>
+
+</div></div><!-- end stage/shell -->
+
+<!-- NAV -->
+<div id="nav">
+  <button class="nb" id="bp" onclick="prevS()">← Anterior</button>
+  <span id="ctr" onclick="toggleOv()" title="Vista general (ESC)">1 / 8</span>
+  <button class="nb" id="bn" onclick="nextS()">Siguiente →</button>
+  <button class="nb" id="bfs" onclick="toggleFS()" title="Pantalla completa (F)">⛶</button>
+</div>
+
+<script>
+const M={
+  v1: {t:`Crecimiento acelerado`,c:`#1C7293`,b:`
+<p>Fundación Garrahan ha expandido progresivamente sus programas de salud, investigación, formación profesional y apoyo a pacientes y familias durante sus <strong>38 años de trayectoria</strong>. Este crecimiento, aunque positivo, no estuvo acompañado por un sistema de inducción o formación estructurada.</p>
+<p style="margin-top:12px">Los nuevos integrantes acceden al conocimiento institucional de manera informal: observando, preguntando a colegas o aprendiendo por ensayo y error. El resultado es una brecha creciente entre el volumen de conocimiento disponible en la organización y la capacidad de transferirlo eficientemente entre equipos y generaciones de colaboradores.</p>
+<p style="margin-top:12px">Esta variable es el motor principal del problema: a mayor crecimiento sin estructura formativa, mayor fragmentación del conocimiento institucional.</p>
+`},
+  v2: {t:`Conocimiento informal`,c:`#028090`,b:`
+<p>El modelo <strong>SECI</strong> de Nonaka &amp; Takeuchi (1995) describe cómo el conocimiento tácito —aquel que reside en las personas— puede convertirse en conocimiento explícito y organizacional a través de cuatro procesos: Socialización, Externalización, Combinación e Internalización.</p>
+<p style="margin-top:12px">En Fundación Garrahan, este ciclo se interrumpe: el conocimiento se <em>socializa</em> informalmente pero raramente se <em>externaliza</em> en sistemas accesibles. Cuando una persona con experiencia clave deja la organización, ese conocimiento se pierde con ella.</p>
+<p style="margin-top:12px">El SFIC busca intervenir específicamente en los pasos de Externalización y Combinación, que son los que actualmente no ocurren de forma sistemática en la institución.</p>
+`},
+  v3: {t:`Quiebres en la circulación`,c:`#02A876`,b:`
+<p>Los quiebres ocurren en momentos organizacionales específicos e identificables:</p>
+<ul style="margin:12px 0 0 20px;line-height:1.8">
+  <li><strong>Incorporación de nuevos proyectos o alianzas estratégicas:</strong> los equipos deben aprender rápidamente sobre nuevos marcos de trabajo, contraparte y procedimientos sin contar con recursos formativos preparados.</li>
+  <li><strong>Lanzamiento de iniciativas internas:</strong> información relevante para varios sectores no llega a todos por ausencia de canales de difusión sistemáticos.</li>
+  <li><strong>Alta rotación de voluntarios en programas que los requieren:</strong> implica ciclos permanentes de inducción informal y pérdida de know-how acumulado por cada cohorte de voluntarios.</li>
+</ul>
+<p style="margin-top:12px">Identificar y mapear estos quiebres es el primer objetivo específico del SFIC (Meses 1–3).</p>
+`},
+  v4: {t:`Cultura organizacional`,c:`#C0415A`,b:`
+<p>La formación continua es percibida como secundaria frente a la urgencia operativa. En organizaciones sin fines de lucro como Fundación Garrahan, los recursos —humanos y económicos— se orientan prioritariamente a la atención directa y a los programas de impacto.</p>
+<p style="margin-top:12px">Esto genera una cultura donde <em>"aprender en el trabajo"</em> se naturaliza como única opción posible. No existe mala voluntad: existe escasez de tiempo estructurado para la formación.</p>
+<p style="margin-top:12px">El desafío del SFIC es demostrar que el microlearning <strong>no compite con el tiempo operativo</strong>: una pieza de 4 minutos accesible desde el celular se consume entre atenciones, en el transporte, durante una pausa. Lo formativo se integra al flujo de trabajo, no lo interrumpe.</p>
+`},
+  c1: {t:`Bajo conocimiento de programas`,c:`#1C7293`,b:`
+<p>Fundación Garrahan gestiona simultáneamente programas de salud pediátrica, investigación clínica, formación profesional, apoyo a pacientes y familias, y programas ambientales. La amplitud y el dinamismo de esta cartera generan un problema estructural: los equipos de un área desconocen sistemáticamente qué hacen las otras áreas.</p>
+<p style="margin-top:12px">Esto no es negligencia: es la consecuencia natural de crecer sin un sistema que distribuya el conocimiento institucional. El resultado es la <strong>pérdida de potencial de articulación y sinergia</strong> entre programas que podrían complementarse.</p>
+<p style="margin-top:12px">El portafolio de microcontenidos del SFIC abordará precisamente esta brecha: piezas cortas sobre qué hace cada área, cuáles son sus recursos y cómo articular con ellas.</p>
+`},
+  c2: {t:`Dificultad para articular acciones`,c:`#02C39A`,b:`
+<p>Cuando los equipos no conocen el trabajo de sus pares, la coordinación depende de relaciones personales en lugar de sistemas institucionales. Dos áreas pueden estar desarrollando iniciativas similares en paralelo sin saberlo, duplicando esfuerzos y recursos.</p>
+<p style="margin-top:12px">Esta consecuencia es especialmente costosa en una ONG donde los recursos son acotados: <strong>cada esfuerzo duplicado es un esfuerzo que no se destina al impacto social</strong>.</p>
+<p style="margin-top:12px">El SFIC genera articulación indirectamente: al hacer visible el trabajo de cada área, habilita la coordinación espontánea entre equipos que descubren objetivos compartidos.</p>
+`},
+  c3: {t:`Subutilización de recursos`,c:`#B8860B`,b:`
+<p>Fundación Garrahan ha desarrollado a lo largo de sus 38 años un conjunto significativo de herramientas, materiales formativos, protocolos y capacidades institucionales. El problema es que gran parte de este acervo es invisible para quienes podrían aprovecharlo.</p>
+<p style="margin-top:12px">La subutilización tiene un costo doble: el costo de haber generado los recursos sin que sean usados, y el costo de que los equipos desarrollen soluciones propias a problemas que ya fueron resueltos por otra área.</p>
+<p style="margin-top:12px">El SFIC convierte estos recursos en microcontenidos accesibles: en lugar de un manual de 40 páginas que nadie lee, una guía visual de 5 minutos que se consulta cuando se necesita.</p>
+`},
+  c4: {t:`Curvas de aprendizaje lentas`,c:`#C0415A`,b:`
+<p>Los nuevos integrantes y los <strong>voluntarios que participan en programas específicos</strong> (como los de Casa Garrahan) tardan en comprender la lógica, la cultura y el alcance de la organización. Sin un sistema formal de inducción, este proceso depende de la buena voluntad de los colegas disponibles en cada momento.</p>
+<p style="margin-top:12px">La dimensión del voluntariado es particularmente relevante: con alta rotación y participación puntual, cada cohorte de voluntarios requiere una inducción que hoy se hace de manera informal y repetitiva. Un microcontenido de inducción bien diseñado puede <strong>estandarizar y acelerar este proceso</strong> sin consumir tiempo del personal permanente.</p>
+<p style="margin-top:12px">El tiempo que tarda una persona en volverse efectiva es un costo organizacional. El SFIC lo reduce sistemáticamente.</p>
+`},
+  c5: {t:`Pérdida de valor institucional`,c:`#6B4C9A`,b:`
+<p>Cuando un profesional con años de experiencia en Fundación Garrahan se va, se lleva consigo todo el conocimiento que no fue documentado: atajos, criterios de decisión, relaciones clave, contexto histórico de los programas.</p>
+<p style="margin-top:12px">Este es el problema de la <strong>memoria institucional</strong>: el conocimiento organizacional que reside en personas, no en sistemas, tiene una vida útil limitada a la permanencia de esas personas.</p>
+<p style="margin-top:12px">El SFIC construye memoria institucional activamente: cada microcontenido es una unidad de conocimiento que permanece en la organización independientemente de quién lo produjo. Con el tiempo, el portafolio se convierte en el acervo formativo vivo de Fundación Garrahan.</p>
+`},
+  c6: {t:`Limitaciones en el impacto social`,c:`#2E7D6A`,b:`
+<p>El impacto social de Fundación Garrahan depende de la capacidad de sus equipos para actuar coordinada y eficientemente. Una organización con equipos que no conocen el trabajo de sus pares, que duplican esfuerzos y que tardan en incorporarse plenamente, tiene una capacidad de impacto reducida respecto a su potencial real.</p>
+<p style="margin-top:12px">Esta consecuencia es la más estratégica: no se trata solo de eficiencia interna, sino de cuántos niños y familias pueden beneficiarse de programas mejor articulados.</p>
+<p style="margin-top:12px">El SFIC es una <strong>inversión en capacidad de impacto</strong>: equipos que conocen y articulan mejor generan programas más efectivos, y programas más efectivos significan mayor impacto en salud pediátrica.</p>
+`},
+  e1: {t:`Gestión del Conocimiento — Nonaka &amp; Takeuchi`,c:`#1C7293`,b:`
+<p style="font-size:17px;color:#888;margin-bottom:8px">Nonaka, I., &amp; Takeuchi, H. (1995). <em>The knowledge-creating company.</em> Oxford University Press.</p>
+<p>El modelo SECI describe cuatro modos de conversión del conocimiento organizacional:</p>
+<div style="margin:14px 0">
+<svg viewBox="0 0 480 260" style="width:100%;max-width:480px;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="238" height="128" rx="4" fill="#D6EBF5"/>
+  <text x="119" y="42" text-anchor="middle" font-size="23" font-family="Arial" fill="#1C7293" font-weight="bold">Socialización</text>
+  <text x="119" y="62" text-anchor="middle" font-size="17" font-family="Arial" fill="#3D5A6C">Tácito → Tácito</text>
+  <text x="119" y="80" text-anchor="middle" font-size="16" font-family="Arial" fill="#6B8FA3">Compartir experiencia directa</text>
+  <text x="119" y="96" text-anchor="middle" font-size="16" font-family="Arial" fill="#6B8FA3">entre personas</text>
+  <rect x="242" y="0" width="238" height="128" rx="4" fill="#D1F0E8"/>
+  <text x="361" y="42" text-anchor="middle" font-size="23" font-family="Arial" fill="#028090" font-weight="bold">Externalización</text>
+  <text x="361" y="62" text-anchor="middle" font-size="17" font-family="Arial" fill="#3D5A6C">Tácito → Explícito</text>
+  <text x="361" y="80" text-anchor="middle" font-size="16" font-family="Arial" fill="#6B8FA3">Articular conocimiento</text>
+  <text x="361" y="96" text-anchor="middle" font-size="16" font-family="Arial" fill="#6B8FA3">en conceptos y documentos</text>
+  <rect x="0" y="132" width="238" height="128" rx="4" fill="#FCF0D0"/>
+  <text x="119" y="174" text-anchor="middle" font-size="23" font-family="Arial" fill="#B8860B" font-weight="bold">Internalización</text>
+  <text x="119" y="194" text-anchor="middle" font-size="17" font-family="Arial" fill="#3D5A6C">Explícito → Tácito</text>
+  <text x="119" y="212" text-anchor="middle" font-size="16" font-family="Arial" fill="#6B8FA3">Incorporar conocimiento</text>
+  <text x="119" y="228" text-anchor="middle" font-size="16" font-family="Arial" fill="#6B8FA3">explícito como propio</text>
+  <rect x="242" y="132" width="238" height="128" rx="4" fill="#E8DCEF"/>
+  <text x="361" y="174" text-anchor="middle" font-size="23" font-family="Arial" fill="#6B4C9A" font-weight="bold">Combinación</text>
+  <text x="361" y="194" text-anchor="middle" font-size="17" font-family="Arial" fill="#3D5A6C">Explícito → Explícito</text>
+  <text x="361" y="212" text-anchor="middle" font-size="16" font-family="Arial" fill="#6B8FA3">Sistematizar conceptos</text>
+  <text x="361" y="228" text-anchor="middle" font-size="16" font-family="Arial" fill="#6B8FA3">en conocimiento colectivo</text>
+  <circle cx="240" cy="130" r="18" fill="white" stroke="#ccc" stroke-width="1"/>
+  <text x="240" y="135" text-anchor="middle" font-size="16" font-family="Arial" fill="#888" font-weight="bold">SECI</text>
+</svg>
+</div>
+<p><strong style="color:#1C7293">Aplicación al SFIC:</strong> el sistema interviene en los pasos de Externalización (convertir el saber de los referentes en microcontenidos) y Combinación (sistematizar esos contenidos en un portafolio institucional accesible). Estos son exactamente los pasos que hoy no ocurren de forma sistemática en Fundación Garrahan.</p>
+`},
+  e2: {t:`Microlearning — Hug &amp; Bersin`,c:`#02C39A`,b:`
+<p style="font-size:17px;color:#888;margin-bottom:4px">Hug, T. (2005). Micro learning and narration. <em>Media in Transition, 4</em>(1).</p>
+<p style="font-size:17px;color:#888;margin-bottom:12px">Bersin, J. (2018). <em>The disruption of digital learning.</em> Josh Bersin.</p>
+<p>El microlearning se define por unidades de aprendizaje <strong>cortas (3–7 min), focalizadas y accesibles desde dispositivos móviles</strong>. La evidencia cuantitativa es contundente:</p>
+<ul style="margin:12px 0 12px 20px;line-height:1.9">
+  <li><strong>58%</strong> de los trabajadores prefiere el microlearning sobre la formación extensa (Bersin, 2018)</li>
+  <li>Las unidades breves producen <strong>mayor retención a largo plazo</strong> que los módulos extensos</li>
+  <li>El acceso desde mobile aumenta significativamente la tasa de adopción en contextos laborales de alta demanda</li>
+</ul>
+<p><strong style="color:#028090">Aplicación al SFIC:</strong> cada unidad formativa tendrá una duración máxima de 5 minutos y será accesible desde smartphone. En Garrahan, donde el personal está constantemente en movimiento entre áreas y atenciones, la única formación que se adopta masivamente es la que no compite con el tiempo de trabajo.</p>
+`},
+  e3: {t:`Comunidades de Práctica — Wenger`,c:`#F6AE2D`,b:`
+<p style="font-size:17px;color:#888;margin-bottom:12px">Wenger, E. (1998). <em>Communities of practice: Learning, meaning, and identity.</em> Cambridge University Press.</p>
+<p>Las Comunidades de Práctica son grupos de personas que comparten una preocupación, un conjunto de problemas o una pasión por un tema, y que profundizan su conocimiento al interactuar regularmente. Tienen tres elementos constitutivos:</p>
+<ul style="margin:12px 0 12px 20px;line-height:1.9">
+  <li><strong>Dominio:</strong> un área compartida de conocimiento e identidad</li>
+  <li><strong>Comunidad:</strong> relaciones e interacciones entre los miembros</li>
+  <li><strong>Práctica:</strong> repertorio compartido de recursos, experiencias y formas de resolver problemas</li>
+</ul>
+<p><strong style="color:#B8860B">Aplicación al SFIC:</strong> los <em>referentes de área</em> que produce y valida microcontenidos funcionan como núcleos de Comunidades de Práctica. No son docentes designados: son personas que ya tienen el conocimiento y la legitimidad interna para transmitirlo. Su rol dinamiza el aprendizaje desde adentro, que es la única adopción que perdura.</p>
+`},
+  e4: {t:`Aprendizaje Organizacional — Senge`,c:`#C0415A`,b:`
+<p style="font-size:17px;color:#888;margin-bottom:12px">Senge, P. (1990). <em>The fifth discipline: The art and practice of the learning organization.</em> Doubleday.</p>
+<p>Senge propone cinco disciplinas para las organizaciones que aprenden. Las más relevantes para el SFIC:</p>
+<ul style="margin:12px 0 12px 20px;line-height:1.9">
+  <li><strong>Aprendizaje en equipo (disciplina 4):</strong> el equipo aprende como unidad, no solo sus individuos. Es la condición que el SFIC habilita.</li>
+  <li><strong>Pensamiento sistémico (disciplina 5):</strong> comprender las interrelaciones entre partes de la organización. El conocimiento compartido entre áreas es el insumo para el pensamiento sistémico.</li>
+</ul>
+<p><strong style="color:#C0415A">Aplicación al SFIC:</strong> el sistema no es solo una herramienta formativa, sino la infraestructura que convierte experiencias individuales en recursos colectivos. Una organización cuyos equipos conocen y articulan el trabajo de sus pares tiene una capacidad de aprendizaje colectivo cualitativamente superior.</p>
+`},
+  p1: {t:`Responde a las causas del diagnóstico`,c:`#1C7293`,b:`
+<p>Las cuatro variables identificadas —crecimiento acelerado, conocimiento informal, quiebres en la circulación y cultura operativa— tienen un denominador común: <strong>la ausencia de un sistema que externalice y distribuya el conocimiento institucional</strong>.</p>
+<p style="margin-top:12px">El SFIC no agrega una carga formativa encima de la operación: <em>reemplaza la informalidad existente con estructura accesible</em>. El conocimiento ya existe en Fundación Garrahan. Lo que no existe es el sistema que lo hace circular sistemáticamente.</p>
+<p style="margin-top:12px">Esta propuesta es una respuesta directa al diagnóstico, no una solución genérica: cada componente del SFIC (microcontenidos, plataforma, referentes) está diseñado para atacar una causa específica del problema identificado.</p>
+`},
+  p2: {t:`El microlearning maximiza la adopción`,c:`#028090`,b:`
+<p>La evidencia es clara: <strong>58% de los trabajadores prefiere el microlearning</strong> sobre la formación extensa (Bersin, 2018). Hug (2005) demuestra que unidades de ≤5 min producen mayor retención a largo plazo.</p>
+<p style="margin-top:12px">En organizaciones con alta demanda operativa como Fundación Garrahan, la única formación que se adopta masivamente es la que respeta el tiempo de trabajo. El SFIC está diseñado desde esa premisa:</p>
+<ul style="margin:10px 0 10px 20px;line-height:1.9">
+  <li>Una pieza en el transporte hacia el trabajo</li>
+  <li>Un video de 4 min entre atenciones</li>
+  <li>Una infografía consultada cuando surge la duda</li>
+</ul>
+<p>La formación deja de ser un evento programado para convertirse en un recurso disponible en el momento en que se necesita.</p>
+`},
+  p3: {t:`Diseñada para la realidad de las ONG`,c:`#02A876`,b:`
+<p>El SFIC no requiere grandes inversiones iniciales. Puede implementarse con herramientas de bajo costo o gratuitas (Google Sites, Notion, Canva para infografías, herramientas de grabación simples). <strong>El costo real es el tiempo de los referentes</strong>, que se estima en 2–4 horas mensuales por área.</p>
+<p style="margin-top:12px">La progresividad es un principio de diseño fundamental:</p>
+<ul style="margin:10px 0 10px 20px;line-height:1.9">
+  <li>Meses 1–3: diagnóstico de quiebres y definición de prioridades</li>
+  <li>Meses 1–6: producción del portafolio inicial (≥10 piezas)</li>
+  <li>Mes 9: primera medición de adopción (70% objetivo)</li>
+</ul>
+<p>Se empieza pequeño y se escala según la adopción real, sin comprometer recursos que la organización no tiene disponibles.</p>
+`},
+  p4: {t:`Genera memoria institucional`,c:`#6B4C9A`,b:`
+<p>Hoy, cuando un profesional con 5 años de experiencia en Fundación Garrahan se va, se lleva todo el conocimiento que no fue documentado. <strong>El SFIC interrumpe ese ciclo de pérdida</strong>.</p>
+<p style="margin-top:12px">Cada microcontenido producido es una unidad de conocimiento que permanece en la organización independientemente de quién lo creó. Con el tiempo, el portafolio se convierte en la memoria viva de Fundación Garrahan:</p>
+<ul style="margin:10px 0 10px 20px;line-height:1.9">
+  <li>Nuevos integrantes se inducen viendo el portafolio, no preguntando a colegas ocupados</li>
+  <li>Voluntarios reciben inducción estandarizada y consistente</li>
+  <li>El conocimiento institucional sobrevive a la rotación de personal</li>
+</ul>
+<p>Esto es lo que Nonaka &amp; Takeuchi (1995) llaman Externalización: convertir el saber tácito de las personas en activo explícito de la organización.</p>
+`},
+  k1: {t:`Identificar quiebres críticos de conocimiento`,c:`#02C39A`,b:`
+<p>El Objetivo Específico 1 (Meses 1–3) consiste exactamente en mapear estos quiebres: <strong>dónde, cuándo y cómo se pierde el conocimiento</strong> en Fundación Garrahan.</p>
+<p style="margin-top:12px">La metodología propuesta son entrevistas con referentes de área, orientadas a identificar al menos 5 momentos críticos. Algunos probables:</p>
+<ul style="margin:10px 0 10px 20px;line-height:1.9">
+  <li>Incorporación de nuevos proyectos o alianzas estratégicas</li>
+  <li>Ingreso de nuevos integrantes o voluntarios</li>
+  <li>Lanzamiento de iniciativas sin canales formales de difusión</li>
+  <li>Cambios en la coordinación de programas</li>
+</ul>
+<p>Conocer dónde duele antes de prescribir es el principio de diseño más importante del SFIC. El portafolio de microcontenidos se construirá sobre estos quiebres identificados, no sobre supuestos externos.</p>
+`},
+  k2: {t:`Usabilidad y acceso desde mobile`,c:`#028090`,b:`
+<p>El diseño mobile-first no es una preferencia estética: es la condición mínima de adopción en un contexto como Fundación Garrahan, donde el personal se mueve constantemente entre áreas y atenciones.</p>
+<p style="margin-top:12px">Principios de diseño para garantizar usabilidad:</p>
+<ul style="margin:10px 0 10px 20px;line-height:1.9">
+  <li><strong>Duración:</strong> máximo 5 minutos por pieza</li>
+  <li><strong>Acceso:</strong> sin login complejo, desde el celular personal</li>
+  <li><strong>Formato:</strong> video con subtítulos (para escuchar sin audio), infografía descargable</li>
+  <li><strong>Disponibilidad:</strong> idealmente accesible sin conexión permanente</li>
+</ul>
+<p>La usabilidad se valida con los propios usuarios antes del lanzamiento: el diseño no es bueno si quien lo necesita no lo usa.</p>
+`},
+  k3: {t:`Estrategia de adopción con referentes`,c:`#F6AE2D`,b:`
+<p>Wenger (1998) demuestra que la adopción de recursos formativos en organizaciones no ocurre por decreto sino por <strong>legitimación entre pares</strong>.</p>
+<p style="margin-top:12px">Los referentes de área del SFIC son personas de cada sector que:</p>
+<ul style="margin:10px 0 10px 20px;line-height:1.9">
+  <li>Validan que el contenido refleja la realidad del área</li>
+  <li>Recomiendan el recurso a sus colegas desde la credibilidad interna</li>
+  <li>Retroalimentan el diseño con lo que funciona y lo que no</li>
+</ul>
+<p>No son docentes: son facilitadores de conocimiento desde adentro. Su rol es la clave de la estrategia de adopción porque transforma un recurso externo en algo propio de cada equipo.</p>
+<p style="margin-top:12px">La adopción se mide mensualmente para detectar resistencias temprano y ajustar antes de que se instalen como barrera.</p>
+`},
+  k4: {t:`Alineación a la cultura organizacional`,c:`#C0415A`,b:`
+<p>El mayor riesgo del SFIC no es técnico sino cultural: que sea percibido como una obligación adicional en una organización ya saturada de demandas operativas.</p>
+<p style="margin-top:12px">El diseño responde a este riesgo con tres estrategias concretas:</p>
+<ul style="margin:10px 0 10px 20px;line-height:1.9">
+  <li><strong>El contenido surge del diagnóstico real:</strong> no se impone desde afuera, responde a necesidades identificadas con los propios equipos</li>
+  <li><strong>Los referentes son internos:</strong> no son consultores ni capacitadores externos, son colegas conocidos</li>
+  <li><strong>El formato respeta el tiempo disponible:</strong> micro, mobile, asincrónico — se usa cuando se puede, no cuando se impone</li>
+</ul>
+<p>Senge (1990) señala que las organizaciones que aprenden son las que integran el aprendizaje en su práctica cotidiana, no las que lo agregan como actividad separada. El SFIC está diseñado para ese tipo de integración.</p>
+`}
+};
+
+const T=8; let cur=1, tx0=0;
+const stage=document.getElementById('stage');
+
+function resize(){
+  const ah=window.innerHeight-44;
+  const sx=window.innerWidth/1600, sy=ah/900;
+  const s=Math.min(sx,sy);
+  const ox=(window.innerWidth-1600*s)/2;
+  const oy=(ah-900*s)/2;
+  stage.style.transform=`translate(${ox}px,${oy}px) scale(${s})`;
+}
+window.addEventListener('resize',resize); resize();
+
+function go(n){
+  if(n<1||n>T)return;
+  document.getElementById('s'+cur).classList.remove('active');
+  cur=n;
+  document.getElementById('s'+cur).classList.add('active');
+  document.getElementById('ctr').textContent=cur+' / '+T;
+  document.getElementById('prog').style.width=(cur/T*100)+'%';
+  document.getElementById('bp').disabled=cur===1;
+  document.getElementById('bn').disabled=cur===T;
+  updOv();
+}
+function nextS(){go(cur+1)} function prevS(){go(cur-1)}
+
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('mo').classList.contains('vis')){if(e.key==='Escape')closeMo();return;}
+  if(e.key==='ArrowRight'||e.key===' ')nextS();
+  else if(e.key==='ArrowLeft')prevS();
+  else if(e.key==='Escape')toggleOv();
+  else if(e.key==='Home')go(1);
+  else if(e.key==='End')go(T);
+});
+document.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx0;if(d<-60)nextS();else if(d>60)prevS()});
+
+// Modals
+function openMo(id){
+  const d=M[id]; if(!d)return;
+  document.getElementById('mhtitle').textContent=d.t.replace(/&amp;/g,'&');
+  document.getElementById('mh').style.borderLeftColor=d.c;
+  document.getElementById('md').innerHTML=d.b;
+  document.getElementById('mo').classList.add('vis');
+}
+function closeMo(){document.getElementById('mo').classList.remove('vis')}
+
+document.querySelectorAll('[data-m]').forEach(el=>{
+  el.addEventListener('click',e=>{e.stopPropagation();openMo(el.dataset.m)});
+});
+
+// Overview
+const titles=['Portada','El Problema','Consecuencias','Estado del Arte','La Propuesta','SMART General','OE Específicos','Síntesis'];
+const ov=document.getElementById('ov');
+titles.forEach((t,i)=>{
+  const d=document.createElement('div');d.className='ot';
+  d.innerHTML=`<div class="on">0${i+1}</div><div>${t}</div>`;
+  d.onclick=()=>{go(i+1);closeOv()};ov.appendChild(d);
+});
+function updOv(){ov.querySelectorAll('.ot').forEach((el,i)=>el.classList.toggle('cur',i+1===cur))}
+function toggleOv(){ov.classList.toggle('vis');updOv()}
+function closeOv(){ov.classList.remove('vis')}
+
+go(1);
+
+// Fullscreen
+function toggleFS(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(e=>console.log(e));
+    document.getElementById('bfs').textContent='✕⛶';
+  } else {
+    document.exitFullscreen();
+    document.getElementById('bfs').textContent='⛶';
+  }
+}
+document.addEventListener('fullscreenchange',()=>{
+  const fs=!!document.fullscreenElement;
+  document.getElementById('bfs').textContent=fs?'✕⛶':'⛶';
+  resize();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='f'||e.key==='F') toggleFS();
+},{capture:false});
+
+</script>
+</body>
+</html>
